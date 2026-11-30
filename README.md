@@ -11,6 +11,8 @@
 
 The official Python SDK for the Hypersender WhatsApp API, SMS API, and OTP API. Send WhatsApp messages, build a Python WhatsApp bot, send SMS from your own Android phone, and verify users with one-time codes.
 
+Hypersender lives at [hypersender.com](https://hypersender.com). For a step-by-step bot, read [WhatsApp Bot in Python: Build One with Flask](https://hypersender.com/en/blog/whatsapp-bot-python).
+
 # Installation
 
 You can install the package via pip (Python 3.10+):
