@@ -268,7 +268,14 @@ CASES = [
         lambda hs: hs.otp.request_code("1@c.us", length=6, use_number=True, name="Shop"),
         "POST",
         f"{OTP}/request-code",
-        {"chatId": "1@c.us", "length": 6, "useNumber": True, "name": "Shop"},
+        {
+            "chatId": "1@c.us",
+            "length": 6,
+            "useNumber": True,
+            "useLetter": False,
+            "allCapital": False,
+            "name": "Shop",
+        },
     ),
     (
         lambda hs: hs.otp.validate_code("1@c.us", "123456"),
@@ -280,7 +287,51 @@ CASES = [
         lambda hs: hs.otp.generate_link("1@c.us", expires=600, callback={"success": "https://x"}),
         "POST",
         f"{OTP}/generate-link",
-        {"chatId": "1@c.us", "expires": 600, "callback": {"success": "https://x"}},
+        {
+            "chatId": "1@c.us",
+            "expires": 600,
+            "message": {
+                "prompt": "Send me my login link",
+                "success": "Here is your link: {link}",
+                "failed": "Login failed, please try again later.",
+                "expired": "This link has expired. Please request another one.",
+            },
+            "callback": {"success": "https://x"},
+        },
+    ),
+    (
+        lambda hs: hs.otp.request_code("1@c.us", use_letter=True, all_capital=True, name="Shop"),
+        "POST",
+        f"{OTP}/request-code",
+        {
+            "chatId": "1@c.us",
+            "useNumber": True,
+            "useLetter": True,
+            "allCapital": True,
+            "name": "Shop",
+        },
+    ),
+    (
+        lambda hs: hs.otp.generate_link(
+            "1@c.us",
+            name="Shop",
+            message={"prompt": "Log me in"},
+            callback={"success": "https://x", "failed": "https://y"},
+        ),
+        "POST",
+        f"{OTP}/generate-link",
+        {
+            "chatId": "1@c.us",
+            "expires": 1800,
+            "name": "Shop",
+            "message": {
+                "prompt": "Log me in",
+                "success": "Here is your link: {link}",
+                "failed": "Login failed, please try again later.",
+                "expired": "This link has expired. Please request another one.",
+            },
+            "callback": {"success": "https://x", "failed": "https://y"},
+        },
     ),
     # Enterprise
     (

@@ -4,6 +4,15 @@ from typing import Any
 
 from ._base import Service
 
+# The API rejects /generate-link (422) unless the expiry and all four messages are sent.
+DEFAULT_LINK_EXPIRES = 1800
+DEFAULT_LINK_MESSAGE = {
+    "prompt": "Send me my login link",
+    "success": "Here is your link: {link}",
+    "failed": "Login failed, please try again later.",
+    "expired": "This link has expired. Please request another one.",
+}
+
 
 class OTP(Service):
     """One-time passwords over WhatsApp or SMS: `hs.otp`."""
@@ -13,14 +22,16 @@ class OTP(Service):
         chat_id: str,
         *,
         length: int | None = None,
-        use_number: bool | None = None,
-        use_letter: bool | None = None,
-        all_capital: bool | None = None,
+        use_number: bool = True,
+        use_letter: bool = False,
+        all_capital: bool = False,
         name: str | None = None,
         expires: int | None = None,
     ) -> Any:
         """Send a one-time code. `length` is 4-10; `expires` is seconds (60-1800);
-        `name` is your app or company name shown in the message."""
+        `name` is your app or company name shown in the message, and the API requires it.
+        `use_number`, `use_letter` and `all_capital` are always sent, because the API
+        rejects the request without them."""
         return self._request(
             "POST",
             "/request-code",
@@ -49,15 +60,17 @@ class OTP(Service):
         callback: dict[str, str] | None = None,
     ) -> Any:
         """Create a WhatsApp OTP link the user opens to verify.
-        `message` keys: prompt, success, failed, expired. `callback` keys: success, failed."""
+        `name` and both `callback` URLs (keys: success, failed) are required by the API.
+        `message` keys: prompt, success, failed, expired; any you leave out use a default.
+        `expires` defaults to 1800 seconds."""
         return self._request(
             "POST",
             "/generate-link",
             json={
                 "chatId": chat_id,
-                "expires": expires,
+                "expires": DEFAULT_LINK_EXPIRES if expires is None else expires,
                 "name": name,
-                "message": message,
+                "message": {**DEFAULT_LINK_MESSAGE, **(message or {})},
                 "callback": callback,
             },
         )
